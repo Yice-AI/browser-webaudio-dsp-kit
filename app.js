@@ -86,16 +86,6 @@
     bandControls.append(wrapper);
   });
 
-  function createToneBuffer(sampleRate, frequency, duration) {
-    const length = Math.floor(sampleRate * duration);
-    const samples = new Float32Array(length);
-    for (let i = 0; i < length; i += 1) {
-      const fade = Math.min(1, i / (sampleRate * 0.015), (length - i - 1) / (sampleRate * 0.015));
-      samples[i] = Math.sin(2 * Math.PI * frequency * i / sampleRate) * 0.76 * Math.max(0, fade);
-    }
-    return samples;
-  }
-
   function encodeWav(left, right, sampleRate) {
     const frameCount = left.length;
     const buffer = new ArrayBuffer(44 + frameCount * 4);
