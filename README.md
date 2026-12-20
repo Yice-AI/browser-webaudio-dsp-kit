@@ -21,3 +21,9 @@ Then open <http://localhost:4173/>.
 ## License
 
 MIT. See [LICENSE](LICENSE).
+
+## Production Reference Implementations
+
+- [Browser 5-Band Audio Equalizer & Bass Booster (SongCanary)](https://songcanary.com/bass-booster-and-equalizer)
+- [Browser Peak Audio Normalizer & Fade-In/Out (SongCanary)](https://songcanary.com/audio-normalizer)
+- [English Lyric Rhyme & Syllable Counter (SongCanary)](https://songcanary.com/rhyme-and-syllable-counter)
