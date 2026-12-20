@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A zero-upload WebAudio DSP lab for filter response plots, WAV peak normalization, and English lyric meter analysis.">
+  <title>Browser WebAudio DSP Kit</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="hero">
+    <div class="wrap">
+      <p class="eyebrow">Yice-AI open source lab · MIT</p>
+      <h1>Browser WebAudio DSP Kit</h1>
+      <p class="lede">Small, inspectable tools for audio and songwriting developers. Explore filter curves, normalize a generated test tone, and scan English lyric meter without uploading a byte.</p>
+      <div class="chips"><span>zero dependencies</span><span>local processing</span><span>Canvas + Web Audio</span></div>
+    </div>
+  </header>
+
+  <main class="wrap stack">
+    <section class="panel" aria-labelledby="response-title">
+      <div class="section-head">
+        <div><p class="kicker">Experiment 01</p><h2 id="response-title">Five-band filter response</h2></div>
+        <p class="muted">Measured with <code>getFrequencyResponse()</code></p>
+      </div>
+      <p>Each slider controls a peaking biquad centered at 60 Hz, 230 Hz, 910 Hz, 3.6 kHz, or 14 kHz. The graph samples logarithmic frequencies and plots the combined dB response.</p>
+      <div id="band-controls" class="band-controls"></div>
+      <canvas id="response-plot" class="plot" width="1000" height="390" aria-label="Frequency response plot"></canvas>
+      <div class="legend"><span><i class="swatch response"></i>combined magnitude</span><span><i class="swatch zero"></i>0 dB</span></div>
+    </section>
+
+    <section class="panel" aria-labelledby="normalize-title">
+      <div class="section-head">
+        <div><p class="kicker">Experiment 02</p><h2 id="normalize-title">Offline WAV peak normalizer</h2></div>
+        <p class="muted">A deterministic test signal stays in your tab</p>
+      </div>
+      <p>Load a synthesized stereo loop, choose a target peak, and render a 16-bit PCM WAV offline. The renderer applies 15 ms fades at both ends to keep loop edges quiet.</p>
+      <div class="control-grid">
+        <label>Test tone <select id="tone-select"><option value="440">A4 · 440 Hz</option><option value="220">A3 · 220 Hz</option><option value="880">A5 · 880 Hz</option></select></label>
+        <label>Duration <input id="duration" type="number" min="0.25" max="8" step="0.25" value="2"> <span class="unit">seconds</span></label>
+        <label>Target peak <input id="target-peak" type="range" min="0.25" max="0.99" step="0.01" value="0.89"> <output id="target-output">−1.0 dBFS</output></label>
+      </div>
+      <div class="actions"><button id="preview-tone">Preview tone</button><button id="render-wav" class="primary">Render WAV</button><a id="download-wav" class="button disabled" aria-disabled="true">Download rendered WAV</a></div>
+      <p id="render-status" class="status" role="status">Ready. The first render creates the audio buffer locally.</p>
+    </section>
+
+    <section class="panel" aria-labelledby="lyrics-title">
+      <div class="section-head">
+        <div><p class="kicker">Experiment 03</p><h2 id="lyrics-title">English lyric syllable &amp; meter analyzer</h2></div>
+        <p class="muted">Heuristic, explainable, and editable</p>
+      </div>
+      <p>Paste lines to count syllables, estimate stressed beats, and group matching end sounds. The counter uses a compact pronunciation dictionary, vowel-group rules, and a silent-e adjustment. Read the source in <code>app.js</code> and adapt it for your own corpus.</p>
+      <textarea id="lyrics-input" rows="8" spellcheck="true" aria-label="Lyrics to analyze">Neon rivers carry every sound
+A quiet room can teach the heart
+Count the footsteps on the ground
+Then let the new refrain take part</textarea>
+      <div class="lyric-summary" id="lyric-summary"></div>
+      <div class="table-wrap"><table><thead><tr><th>Line</th><th>Syllables</th><th>Stressed beats</th><th>End cluster</th></tr></thead><tbody id="lyric-results"></tbody></table></div>
+    </section>
+
+    <section class="panel algorithm" aria-labelledby="algorithm-title">
+      <div class="section-head"><div><p class="kicker">Under the hood</p><h2 id="algorithm-title">Algorithms you can audit</h2></div></div>
+      <div class="algorithm-grid">
+        <article><h3>Response sampling</h3><p>For each logarithmically spaced frequency <code>f</code>, the lab asks every peaking filter for its complex response. Magnitudes multiply in the linear domain, then convert with <code>20 · log10(magnitude)</code> for the dB curve.</p></article>
+        <article><h3>Peak normalization</h3><p>The renderer finds <code>peak = max(|sample|)</code>, calculates <code>gain = targetPeak / peak</code>, then writes signed samples after a linear fade envelope. The WAV header is assembled with a 44-byte RIFF PCM layout.</p></article>
+        <article><h3>Meter and rhyme</h3><p>Syllables come from vowel groups after punctuation cleanup, with dictionary overrides for common irregular words. A word ending is reduced to its final stressed vowel and following consonants, so repeated clusters are easy to spot while drafting.</p></article>
+      </div>
+    </section>
+
+    <section class="references" aria-labelledby="references-title">
+      <h2 id="references-title">Engineering references</h2>
+      <p>For practical songwriting workflows that pair well with these local experiments, see the <a href="https://songcanary.com/rhyme-and-syllable-counter">rhyme and syllable counter</a> and the <a href="https://songcanary.com/pitch-and-speed-changer">pitch and speed changer</a>. Both links are ordinary HTML references for readers who want to continue testing in the browser.</p>
+    </section>
+  </main>
+  <footer class="wrap footer"><span>MIT licensed · built for the open web</span><a href="https://github.com/Yice-AI/browser-webaudio-dsp-kit">View source on GitHub</a></footer>
+  <script src="app.js"></script>
+</body>
+</html>
